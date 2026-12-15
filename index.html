@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MANBOT — Workflow App</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1e3a;color:#fff}
+a{color:#ffd76a}header{background:linear-gradient(135deg,#0b1e3a,#a6192e);padding:14px}
+.hero{display:flex;gap:14px;align-items:center}.hero img{width:110px;height:110px;object-fit:cover;border-radius:16px;border:3px solid #fff}
+h1{margin:0;font-size:2.6rem;letter-spacing:2px}.gold{color:#ffd76a;font-weight:800}
+main{max-width:900px;margin:auto;padding:14px}.card{background:#12294d;border:2px solid #ffffff33;border-radius:16px;padding:16px;margin:14px 0}
+button,select,input,textarea{font:inherit;border-radius:10px;padding:10px 12px;border:2px solid #ffffff55}
+button{background:#a6192e;color:#fff;font-weight:800;cursor:pointer}button.alt{background:#fff;color:#0b1e3a}button:disabled{opacity:.45;cursor:not-allowed}
+select,input,textarea{width:100%;background:#fff;color:#111;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.node{background:#0e2244;border:3px solid #ffffff44;border-radius:14px;padding:14px;margin:0}
+.node.active{border-color:#ffd76a;box-shadow:0 0 0 3px #ffd76a55}.node.done{border-color:#2ecc71}.node.locked{opacity:.55}
+.trigger{text-align:center;color:#ffd76a;font-weight:800;padding:8px}.trigger:before{content:"⬇ "}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;background:#ffd76a;color:#111;font-weight:800;font-size:.8rem}
+.badge.done{background:#2ecc71}.badge.locked{background:#888;color:#fff}
+progress{width:100%;height:22px}details{background:#0e2244;border-radius:12px;padding:12px;margin:10px 0}summary{cursor:pointer;font-weight:800}
+.msg{min-height:1.4em;font-weight:700}.ok{color:#7dff9a}.err{color:#ff9a9a}
+.trust{text-align:center;padding:18px;font-weight:800}.small{font-size:.92rem;opacity:.92}
+@media(max-width:560px){h1{font-size:2rem}.hero img{width:84px;height:84px}}
+</style></head><body>
+<header><div class="hero"><img src="manbot-avatar.webp" alt="ManBot avatar"><div>
+<h1>MANBOT</h1><div class="gold">The workflow app — every finished task triggers the next app.</div>
+<p class="small">Demo simulation. Real version connects your accounts once per platform — approve once, works until you revoke it. Runs locally on your device.</p>
+</div></div></header>
+<main>
+<section class="card"><h2>1. Choose a workflow</h2>
+<div class="row">
+<button data-tpl="commercial">🎬 Commercial Creator</button>
+<button data-tpl="business" class="alt">🏢 Business Day</button>
+<button data-tpl="event" class="alt">🎉 Event</button>
+</div><p id="tplMsg" class="msg" aria-live="polite"></p>
+<label>Workflow name <input id="wfName" value="Commercial Creator"></label>
+<progress id="prog" value="0" max="100"></progress><div id="progTxt" class="gold">0% complete</div>
+</section>
+
+<section class="card"><h2>2. Your chain — complete a task, trigger the next</h2>
+<div id="chain"></div>
+<div class="row" style="margin-top:12px">
+<button id="runBtn">▶ Run next step</button>
+<button id="resetBtn" class="alt">↺ Reset run</button>
+</div><p id="runMsg" class="msg" aria-live="polite"></p>
+<details open><summary>Run log (chronological)</summary><ol id="log"></ol></details>
+</section>
+
+<section class="card"><h2>3. Carried data — what each app feeds forward</h2>
+<p class="small">Edit these and they carry into the next step, just like topic → caption → script → music → video → post.</p>
+<label>Topic <input id="d_topic" placeholder="e.g. Hot topic from Content Finder"></label>
+<label>Caption <input id="d_caption" placeholder="Caption for meme / post"></label>
+<label>Narration script <textarea id="d_script" rows="3" placeholder="Kokoro script"></textarea></label>
+<label>Music <input id="d_music" placeholder="e.g. Original groovy bed — Music Studio"></label>
+<label>Video <input id="d_video" placeholder="e.g. commercial-v2.mp4 — Video Creator"></label>
+<label>Post <input id="d_post" placeholder="e.g. Ready for Facebook / Instagram / Threads / YouTube / X"></label>
+<p id="dataMsg" class="msg"></p>
+</section>
+
+<section class="card"><h2>4. Build your own workflow</h2>
+<label>Add an app (all 24 ManBot apps)
+<select id="appPick"></select></label>
+<div class="row"><button id="addBtn">＋ Add to chain</button></div>
+<p id="buildMsg" class="msg" aria-live="polite"></p>
+<details><summary>How triggers work</summary>
+<p>Each node waits locked. When you mark a task complete, MANBOT unlocks the next app and carries your data forward. In the real version, completion inside one ManBot app automatically feeds the next — no copy-paste, no re-login per post.</p></details>
+</section>
+
+<section class="card"><h2>5. Save / load workflow</h2>
+<div class="row"><button id="saveBtn">⬇ Save workflow JSON</button>
+<label class="alt" style="background:#fff;color:#0b1e3a;border-radius:10px;padding:10px;font-weight:800;text-align:center">⬆ Load JSON<input id="loadFile" type="file" accept="application/json" hidden></label></div>
+<p id="saveMsg" class="msg" aria-live="polite"></p>
+<p><a href="https://manbotservices.com">← manbotservices.com</a> · <a href="mailto:aaron@manbotservices.com?subject=MANBOT%20Workflow">Get MANBOT</a></p>
+</section>
+<div class="trust">★ Private &amp; Secure ★ No Data Harvesting ★ No Data-Center Clouds ★ No Electric-Grid Spikes<br><span class="small">Built Different — runs lean and local-minded.</span></div>
+</main>
+<script>
+const APPS=[
+["missed-call","Missed-Call Text-Back","demo.html","https://manbotservices.com/demo.html","Missed call → text-back sent, lead captured"],
+["response-automation","Response Automation","response-automation","https://manbotservices.github.io/response-automation/","Questions answered, lead in inbox"],
+["quote-invoice-chaser","Quote / Invoice Chaser","quote-invoice-chaser","https://manbotservices.github.io/quote-invoice-chaser/","Quote chased / invoice paid"],
+["lead-reactivation","Lead Reactivation","lead-reactivation","https://manbotservices.github.io/lead-reactivation/","Old customers brought back"],
+["appointment-reminders","Appointment Reminders","appointment-reminders","https://manbotservices.github.io/appointment-reminders/","Appointments confirmed"],
+["review-requester","Review Requester","review-requester","https://manbotservices.github.io/review-requester/","Reviews requested"],
+["lead-time-reports","Lead-Time Reports","lead-time-reports","https://manbotservices.github.io/lead-time-reports/","Owner report sent"],
+["social-post-scheduler","Social Post Scheduler","social-post-scheduler","https://manbotservices.github.io/social-post-scheduler/","Posts scheduled"],
+["payroll","Payroll","payroll","https://manbotservices.github.io/payroll/","Payroll done"],
+["referral-engine","Referral Engine","referral-engine","https://manbotservices.github.io/referral-engine/","Referrals asked"],
+["newsletter-builder","Newsletter Builder","newsletter-builder","https://manbotservices.github.io/newsletter-builder/","Newsletter sent"],
+["billing-reminders","Billing Reminders","billing-reminders","https://manbotservices.github.io/billing-reminders/","Renewals protected"],
+["faq-auto-responder","FAQ Auto-Responder","faq-auto-responder","https://manbotservices.github.io/faq-auto-responder/","FAQs answered"],
+["birthday-offers","Birthday & Anniversary Offers","birthday-offers","https://manbotservices.github.io/birthday-offers/","Celebration offers sent"],
+["low-stock-alerter","Low-Stock Alerter","low-stock-alerter","https://manbotservices.github.io/low-stock-alerter/","Par alert → reorder drafted"],
+["shift-board","Weekly Schedule","shift-board","https://manbotservices.github.io/shift-board/","Schedule sent & confirmed"],
+["event-coordinator","Event Coordinator","event-coordinator","https://manbotservices.github.io/event-coordinator/","Vendors + client confirmed"],
+["video-creator","Video Creator","video-creator","https://manbotservices.github.io/video-creator/","Video stitched & exported"],
+["multi-poster","Multi-Poster","multi-poster","https://manbotservices.github.io/multi-poster/","Posted everywhere"],
+["comment-responder","Comment Auto-Responder","comment-responder","https://manbotservices.github.io/comment-responder/","Comments answered / flagged"],
+["meme-maker","GIF & Meme Maker","meme-maker","https://manbotservices.github.io/meme-maker/","Meme / GIF made"],
+["content-finder","Content Finder","content-finder","https://manbotservices.github.io/content-finder/","Hot topic found"],
+["music-studio","Music Studio","music-studio","https://manbotservices.github.io/music-studio/","Original music made"],
+["kokoro-narrator","Kokoro Narrator","kokoro-narrator","https://manbotservices.github.io/kokoro-narrator/","Narration voiced"]
+].map(a=>({id:a[0],name:a[1],slug:a[2],url:a[3],feeds:a[4]}));
+const byId=id=>APPS.find(a=>a.id===id);
+const TEMPLATES={
+ commercial:{name:"Commercial Creator",steps:["content-finder","meme-maker","kokoro-narrator","music-studio","video-creator","multi-poster"]},
+ business:{name:"Business Day",steps:["missed-call","response-automation","quote-invoice-chaser","shift-board","payroll","review-requester"]},
+ event:{name:"Event",steps:["event-coordinator","shift-board","newsletter-builder","social-post-scheduler"]}
+};
+let steps=[...TEMPLATES.commercial.steps], done=0;
+const $=id=>document.getElementById(id);
+$("appPick").innerHTML=APPS.map(a=>`<option value="${a.id}">${a.name}</option>`).join("");
+function carried(){return{topic:$("d_topic").value,caption:$("d_caption").value,script:$("d_script").value,music:$("d_music").value,video:$("d_video").value,post:$("d_post").value}}
+function log(t){const li=document.createElement("li");li.textContent=new Date().toLocaleTimeString()+" — "+t;$("log").appendChild(li)}
+function render(){
+ $("chain").innerHTML=steps.map((id,i)=>{const a=byId(id);const st=i<done?"done":i===done?"active":"locked";
+  return `${i?`<div class="trigger">task complete → feeds next</div>`:""}
+  <div class="node ${st}"><span class="badge ${st}">${st==="done"?"✓ COMPLETE":st==="active"?"▶ READY":"🔒 LOCKED"}</span>
+  <h3>${i+1}. ${a.name}</h3><p class="small">Feeds forward: ${a.feeds}</p>
+  <div class="row"><a href="${a.url}" target="_blank" rel="noopener"><button type="button" class="alt" ${st==="locked"?"disabled":""}>Open app ↗</button></a>
+  <button type="button" data-complete="${i}" ${st!=="active"?"disabled":""}>✓ Mark complete → trigger next</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="alt" data-up="${i}">↑ Move up</button>
+  <button type="button" class="alt" data-down="${i}">↓ Move down</button>
+  <button type="button" class="alt" data-remove="${i}">− Remove</button></div></div>`}).join("");
+ const pct=steps.length?Math.round(done/steps.length*100):0;
+ $("prog").value=pct;$("progTxt").textContent=pct+"% complete ("+done+" of "+steps.length+" steps)";
+ document.querySelectorAll("[data-complete]").forEach(b=>b.onclick=()=>completeStep(+b.dataset.complete));
+ document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const a=byId(steps[+b.dataset.remove]);steps.splice(+b.dataset.remove,1);done=Math.min(done,steps.length);$("buildMsg").textContent="Removed "+a.name+".";$("buildMsg").className="msg ok";render()});
+ document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>move(+b.dataset.up,-1));
+ document.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>move(+b.dataset.down,1));
+}
+function move(i,d){const j=i+d;if(j<0||j>=steps.length){$("buildMsg").textContent="Already at the "+(d<0?"top":"bottom")+".";$("buildMsg").className="msg err";return}[steps[i],steps[j]]=[steps[j],steps[i]];done=0;$("buildMsg").textContent="Reordered — run reset so triggers stay in order.";$("buildMsg").className="msg ok";render()}
+function completeStep(i){
+ if(i!==done)return;const a=byId(steps[i]);done++;
+ // auto-carry sensible data forward
+ if(a.id==="content-finder"&&!$("d_topic").value)$("d_topic").value="Hot topic picked from today's Top 10";
+ if(a.id==="meme-maker"&&!$("d_caption").value)$("d_caption").value=$("d_topic").value||"MANBOT is Live!!";
+ if(a.id==="kokoro-narrator"&&!$("d_script").value)$("d_script").value=$("d_caption").value;
+ if(a.id==="music-studio"&&!$("d_music").value)$("d_music").value="Original groovy bed (Music Studio)";
+ if(a.id==="video-creator"&&!$("d_video").value)$("d_video").value="Stitched video ready (Video Creator)";
+ if(a.id==="multi-poster"&&!$("d_post").value)$("d_post").value="Posted everywhere ✓";
+ log(a.name+" complete → "+a.feeds+(done<steps.length?" → triggered "+byId(steps[done]).name:" → workflow complete 🎉"));
+ $("runMsg").textContent=done<steps.length?"✓ "+a.name+" complete — "+byId(steps[done]).name+" unlocked and fed your data.":"🎉 Workflow complete! MANBOT did the chain.";
+ $("runMsg").className="msg ok";render();
+}
+document.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{const t=TEMPLATES[b.dataset.tpl];steps=[...t.steps];done=0;$("wfName").value=t.name;$("log").innerHTML="";log("Loaded template: "+t.name);$("tplMsg").textContent="Loaded "+t.name+" ("+steps.length+" steps). First app is ready.";$("tplMsg").className="msg ok";render()});
+$("runBtn").onclick=()=>{if(done>=steps.length){$("runMsg").textContent="All steps complete — reset to run again.";$("runMsg").className="msg err";return}completeStep(done)};
+$("resetBtn").onclick=()=>{done=0;$("log").innerHTML="";log("Run reset");$("runMsg").textContent="Run reset — first app ready.";$("runMsg").className="msg ok";render()};
+$("addBtn").onclick=()=>{const id=$("appPick").value;steps.push(id);$("buildMsg").textContent="Added "+byId(id).name+" as step "+steps.length+".";$("buildMsg").className="msg ok";render()};
+$("saveBtn").onclick=()=>{const data={app:"MANBOT",name:$("wfName").value,steps,done,carried:carried(),saved:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="manbot-workflow.json";a.click();URL.revokeObjectURL(a.href);
+ $("saveMsg").textContent="Saved manbot-workflow.json ✓";$("saveMsg").className="msg ok"};
+$("loadFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
+ if(!Array.isArray(d.steps)||!d.steps.every(id=>byId(id)))throw new Error("steps");
+ steps=d.steps;done=Math.min(d.done||0,steps.length);$("wfName").value=d.name||"My Workflow";
+ if(d.carried)for(const k in d.carried)if($("d_"+k))$("d_"+k).value=d.carried[k]||"";
+ $("saveMsg").textContent="Loaded workflow: "+$("wfName").value+" ✓";$("saveMsg").className="msg ok";render();
+ }catch(err){$("saveMsg").textContent="That file isn't a valid MANBOT workflow JSON — nothing changed.";$("saveMsg").className="msg err"}})};
+render();log("MANBOT ready — Commercial Creator loaded");
+</script></body></html>
